@@ -78,6 +78,7 @@
     challenge = result.challenge; verifiedAddress = address;
     group.hidden = false; code.disabled = false; code.required = true; code.value = ''; label();
     captcha.hidden = true;
+    window.dispatchEvent(new CustomEvent('stats:event',{detail:{name:'form_code_sent'}}));
     say(text('Kód jsem poslal na ', 'I’ve sent a code to ') + address + text('. Platí 10 minut. Zkontroluj i spam.', '. It is valid for 10 minutes. Check your spam folder too.'));
     code.focus();
   }
