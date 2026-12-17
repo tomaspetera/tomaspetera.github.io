@@ -455,14 +455,14 @@ const heroContent = $('#heroContent');
 // Shift+Tab zpátky do úvodu: text je po posunu průhledný, tak se úvod vrátí na obrazovku
 if (heroContent) heroContent.addEventListener('focusin', () => { if (parseFloat(heroContent.style.opacity) < .5) scrollTo({ top: 0 }); });
 const ringWrap = $('#ringWrap');
+const heroGlow = $('#heroGlow');
+let autoRot = 0, lastT = 0, heroOn = true;
 const ringEl = $('#ring');
 const faces = $$('.ring__face');
 const timeline = $('#timeline');
 const timelineFill = $('#timelineFill');
 const timelineSteps = $$('.timeline .step');
 const showcase = $('#showcase');
-const shots = $$('.showcase .shot');
-const showcaseFill = $('#showcaseFill');
 
 /* orientace: zvýraznění v hlavičce a zpět nahoru */
 const toTop = $('#toTop');
@@ -514,8 +514,10 @@ function wake() {
   if (!running) { running = true; requestAnimationFrame(frame); }
 }
 
-function frame() {
+function frame(t = 0) {
   const sy = scrollY;
+  const dt = lastT ? Math.min(50, t - lastT) : 0;
+  lastT = t;
 
   if (nav) nav.classList.toggle('stuck', sy > 40);
 
@@ -544,8 +546,13 @@ function frame() {
   if (heroSection) heroP = REDUCED ? 0 : clamp((sySmooth - heroTop) / heroRange);
 
   // ── 3D prstenec ───────────────────────────────────
+  // prstenec se pomalu točí sám, dokud je úvod vidět (při omezení pohybu stojí)
+  heroOn = !!heroSection && sy < heroTop + heroRange + vh;
+  if (heroOn && !REDUCED) autoRot += dt * .006;
+  if (heroGlow && !REDUCED) heroGlow.style.transform =
+    `translate3d(${(mNX * vw * .08).toFixed(1)}px,${(mNY * vh * .06 - heroP * vh * .25).toFixed(1)}px,0)`;
   if (ringEl && ringWrap) {
-    const rot  = -heroP * 160 + mNX * 14;                 // otáčení scrollem + myš
+    const rot  = -heroP * 160 + mNX * 14 - autoRot;       // otáčení scrollem + myš + samo
     const tilt = -5 - heroP * 12 + mNY * 5;
     const back = -heroP * 240;                            // prstenec couvá do dálky
     ringEl.style.transform =
@@ -557,7 +564,8 @@ function frame() {
       lastRot = rot;
       const RAD = Math.PI / 180, KROK = 360 / faces.length;
       faces.forEach((f, i) => {
-        const c = Math.cos((i * KROK + rot) * RAD);
+        const a = (i * KROK + rot) * RAD, c = Math.cos(a);
+        f.style.setProperty('--g', Math.sin(a).toFixed(3));   // odlesk přejíždí po desce podle natočení
         f.style.opacity = c <= 0 ? '0' : (.18 + .82 * Math.pow(c, .7)).toFixed(3);
       });
     }
@@ -569,43 +577,6 @@ function frame() {
     heroContent.style.opacity = o;
     heroContent.style.transform = `translateY(${-heroP * 60}px)`;
     heroContent.style.pointerEvents = o < .05 ? 'none' : '';
-  }
-
-  // ── showcase — projekty jeden po druhém ───────────
-  if (showcase && shots.length && !REDUCED) {
-    const top = showcaseTop - sySmooth;                  // pozice vůči oknu
-    if (top + showcaseH > 0 && top < vh) {
-      const range = Math.max(1, showcaseH - vh);
-      const p = clamp((-top) / range);
-
-      // Schodovité mapování: projekt stojí naplno po většinu svého úseku
-      // a prostřídá se rychle. Lineární průběh držel dva projekty
-      // půl úseku přes sebe a texty se navzájem překrývaly.
-      const raw = p * (shots.length - 1);
-      const idx = Math.min(Math.floor(raw), shots.length - 2);
-      const frac = clamp(raw - idx);
-      const DWELL = .72;                                   // podíl úseku bez pohybu
-      const pos = idx + clamp((frac - DWELL) / (1 - DWELL));
-
-      shots.forEach((shot, i) => {
-        const local = pos - i;
-        const dist = Math.abs(local);
-        const a = clamp(1 - (dist - .18) / .64);
-        shot.style.opacity = a;
-        if (a <= .001) { shot.style.visibility = 'hidden'; return; }
-        shot.style.visibility = '';
-        shot.style.transform = `translateY(${(-local * 70).toFixed(1)}px) scale(${(1 - dist * .05).toFixed(3)})`;
-
-        // popisek mizí mnohem dřív než obrázek, aby se texty nikdy nepřekryly
-        const cap = shot.lastElementChild;
-        if (cap) {
-          cap.style.opacity = clamp(1 - dist / .3);
-          cap.style.transform = `translateY(${(-local * 26).toFixed(1)}px)`;
-        }
-      });
-
-      if (showcaseFill) showcaseFill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-    }
   }
 
   // ── časová osa procesu ────────────────────────────
@@ -620,11 +591,41 @@ function frame() {
   }
 
   // ustálilo se všechno, co doplouvá? pak smyčku po chvíli uspíme
-  const moving = Math.abs(sy - sySmooth) > .05 ||
+  const moving = (heroOn && !REDUCED && !document.hidden) || Math.abs(sy - sySmooth) > .05 ||
                  Math.abs(mNX - mouseNX) > .001 || Math.abs(mNY - mouseNY) > .001;
   idleFrames = moving ? 0 : idleFrames + 1;
   if (idleFrames > 20) { running = false; return; }
   requestAnimationFrame(frame);
+}
+
+/* ═══ VYBRANÉ PRÁCE — vodorovný pás: šipky, ukazatel a přiblížení prostřední práce ═══ */
+{
+  const stage = $('#stage'), fill = $('#showcaseFill');
+  if (stage) {
+    const cards = $$('.shot', stage);
+    const update = () => {
+      const max = stage.scrollWidth - stage.clientWidth;
+      if (fill) fill.style.transform = 'scaleX(' + (max > 0 ? stage.scrollLeft / max : 1).toFixed(4) + ')';
+      // aktivní je karta u levého okraje; na konci pásu se cíl posouvá doprava, aby šla zvýraznit i poslední
+      const padL = parseFloat(getComputedStyle(stage).paddingLeft) || 0, w = cards[0] ? cards[0].offsetWidth : 1;
+      const start = stage.scrollLeft + padL + (max > 0 ? stage.scrollLeft / max : 0) * Math.max(0, stage.clientWidth - 2 * padL - w);
+      cards.forEach(c => c.style.setProperty('--d',
+        Math.min(1, Math.abs(c.offsetLeft - start) / c.offsetWidth).toFixed(3)));
+    };
+    let pending = false;
+    stage.addEventListener('scroll', () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; update(); });
+    }, { passive: true });
+    addEventListener('resize', update, { passive: true });
+    addEventListener('load', update);
+    update();
+    $$('.showcase__arrow').forEach(b => b.addEventListener('click', () => {
+      const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : stage.clientWidth;
+      stage.scrollBy({ left: +b.dataset.dir * step, behavior: REDUCED ? 'auto' : 'smooth' });
+    }));
+  }
 }
 
 /* Pozice se cachují, takže je nutné přeměřit při každé změně layoutu —

@@ -58,7 +58,7 @@
 
 <link rel="preload" as="image" href="assets/img/ring/younglions.webp">
 
-<link rel="stylesheet" href="assets/css/style.css?v=20261217">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219">
 
 
 
@@ -346,6 +346,10 @@
 
   <div class="hero__stage">
 
+    <div class="hero__glow" id="heroGlow" aria-hidden="true"></div>
+
+    <div class="hero__floor" aria-hidden="true"></div>
+
     <div class="ring-wrap" id="ringWrap" aria-hidden="true">
 
       <div class="ring" id="ring">
@@ -550,6 +554,11 @@
 
 
 
+    <div class="showcase__nav">
+      <button type="button" class="showcase__arrow" data-dir="-1" aria-label="Previous project" aria-controls="stage">←</button>
+      <button type="button" class="showcase__arrow" data-dir="1" aria-label="Next project" aria-controls="stage">→</button>
+    </div>
+
     <div class="showcase__foot">
 
       <a href="work-en.html" class="btn btn--ghost">
@@ -568,6 +577,24 @@
 
 </section>
 
+
+
+<!-- ══════ WEB — ukázka webu v prohlížeči a v mobilu ══════ -->
+<section class="webshow" id="web">
+  <div class="container webshow__grid">
+    <div class="webshow__text">
+      <p class="eyebrow reveal">Web &amp; digital</p>
+      <h2 class="h2 reveal">Show visitors<br><span class="accent">what you offer.</span></h2>
+      <p class="lead reveal">I design and build the website pages, working with a developer on the functionality you need.</p>
+      <p class="webshow__case reveal"><b>Therrapia</b><a class="shot__link" href="https://therrapia.cz/" target="_blank" rel="noopener" data-ext="web">Visit website <i>↗</i></a><a class="shot__link" href="work-en.html?filtr=digital#work">Examples <i>→</i></a></p>
+      <a href="#contact" class="btn btn--primary reveal"><span>Start a project</span></a>
+    </div>
+    <div class="webshow__devices reveal">
+      <div class="browser"><div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>therrapia.cz</span></div><div class="browser__view"><img src="assets/img/web/therrapia-web-pc.webp" alt="Therrapia website on desktop – the full homepage" width="1280" height="3987" loading="lazy" decoding="async"></div></div>
+      <div class="phone"><div class="phone__view"><img src="assets/img/web/therrapia-web-mob.webp" alt="Therrapia website on mobile" width="520" height="7647" loading="lazy" decoding="async"></div></div>
+    </div>
+  </div>
+</section>
 
 
 <!-- ══════ SLUŽBY ══════ -->
@@ -1133,7 +1160,7 @@
 
 
 
-<script src="assets/js/main.js?v=20261217-klid"></script>
+<script src="assets/js/main.js?v=20261219"></script>
 
 <script src="assets/js/quiz-en.js?v=20261217-klid"></script>
 

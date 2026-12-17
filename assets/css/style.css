@@ -960,3 +960,170 @@ html{ scroll-padding-top:60px; }
 .page-head__h1{ font:inherit; letter-spacing:normal; }
 .page-head__h1 > span{ display:block; }
 .page-head__h1 .page-head__title{ font-family:'Unbounded',sans-serif; line-height:1.15; }
+
+/* ═══ NÁVRH 2: hloubka úvodu, práce v pásu, ukázka webu a doladění ═══ */
+
+/* ── Úvod: kratší, se světlem a podlahou pod prstencem ── */
+.hero{ height:140vh; }
+.hero__glow{
+  --gs:min(72vmax,1150px);
+  position:absolute; left:calc(50% - var(--gs) / 2); top:calc(50% - var(--gs) / 2);
+  width:var(--gs); height:var(--gs); z-index:0; pointer-events:none; border-radius:50%;
+  background:radial-gradient(closest-side,rgba(177,172,85,.3),rgba(177,172,85,.09) 50%,transparent 75%);
+  will-change:transform;
+}
+.hero__floor{
+  position:absolute; left:-60%; right:-60%; bottom:0; height:120%; z-index:0; pointer-events:none; overflow:hidden;
+  transform:perspective(700px) rotateX(66deg); transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 80%); mask-image:linear-gradient(to top,#000 5%,transparent 80%);
+}
+.hero__floor::before{
+  content:''; position:absolute; left:0; right:0; top:-90px; bottom:0;
+  background-image:linear-gradient(rgba(195,190,117,.42) 1px,transparent 1px),linear-gradient(90deg,rgba(195,190,117,.3) 1px,transparent 1px);
+  background-size:90px 90px;
+  animation:nv2-podlaha 5s linear infinite;
+}
+@keyframes nv2-podlaha{ to{ transform:translateY(90px); } }
+/* desky: tenký olivový okraj a odlesk, který přejíždí podle natočení (--g nastavuje main.js) */
+.ring__face{ border-color:rgba(177,172,85,.2); }
+.ring__face::before{
+  content:''; position:absolute; top:0; bottom:0; left:-60%; width:220%; z-index:1; pointer-events:none;
+  background:linear-gradient(100deg,transparent 40%,rgba(255,250,225,.2) 50%,transparent 60%);
+  transform:translateX(calc(var(--g,0) * 32%));
+}
+
+/* ── Vybrané práce: vodorovný pás místo dlouhého scrollu ── */
+.showcase{ height:auto; padding-block:clamp(4.5rem,9vw,7.5rem) clamp(1.5rem,4vw,3rem); }
+.showcase__sticky{ position:relative; height:auto; overflow:visible; display:block; }
+.showcase__head{ position:static; margin-bottom:clamp(1.6rem,3vw,2.6rem); }
+.showcase__stage{
+  --edge:max(var(--pad),calc((100vw - var(--max)) / 2 + var(--pad)));
+  height:auto; display:flex; gap:clamp(1rem,2.5vw,2.2rem);
+  overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
+  padding-inline:var(--edge); scroll-padding-inline:var(--edge);
+  scrollbar-width:none;
+}
+.showcase__stage::-webkit-scrollbar{ display:none; }
+.shot{
+  position:relative; inset:auto; flex:0 0 min(calc(100vw - 2 * var(--pad) - 5rem),1180px);
+  margin:0; max-width:none; padding:0; visibility:visible;
+  scroll-snap-align:start;
+  grid-template-columns:1.5fr .62fr; align-items:end;
+  opacity:calc(1 - var(--d,0) * .55); transform:scale(calc(1 - var(--d,0) * .045)); transform-origin:0 50%;
+  transition:opacity .2s linear,transform .2s linear;
+}
+.shot figcaption{ padding-bottom:.4rem; opacity:1; }
+.shot__media{ height:auto; }
+.shot__media{ transition:border-color .5s,box-shadow .6s var(--ease); }
+@media (hover:hover){
+  .shot:hover .shot__media{ border-color:var(--line-2); box-shadow:0 34px 80px -34px rgba(177,172,85,.4); }
+}
+.showcase__nav{ position:absolute; top:0; right:max(var(--pad),calc((100vw - var(--max)) / 2 + var(--pad))); display:flex; gap:.6rem; }
+.showcase__arrow{
+  width:52px; height:52px; border-radius:50%; border:1px solid var(--line); color:var(--ink);
+  display:grid; place-items:center; font-size:1.05rem;
+  transition:border-color .35s,background .35s,color .35s,transform .35s var(--ease);
+}
+.showcase__arrow:hover{ border-color:var(--neon); background:var(--neon); color:#12100D; transform:scale(1.06); }
+.showcase__bar{
+  position:relative; left:auto; right:auto; bottom:auto;
+  width:calc(min(100vw,var(--max)) - 2 * var(--pad)); margin:clamp(1.8rem,3vw,2.6rem) auto 0;
+}
+.showcase__foot{ position:static; margin-top:clamp(1.8rem,3vw,2.4rem); }
+
+/* ── Web: celý web Therrapie se sám posouvá v prohlížeči a v mobilu ── */
+.webshow{ padding-block:clamp(3.5rem,8vw,7rem); overflow:hidden; }
+.webshow__grid{ display:grid; grid-template-columns:.85fr 1.15fr; gap:clamp(2.5rem,6vw,6rem); align-items:center; }
+.webshow__text .lead{ margin-top:1.4rem; }
+.webshow__case{ display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1.4rem; margin:2rem 0 2.2rem; }
+.webshow__case b{ font-weight:500; color:var(--ink); }
+.webshow__case .shot__link{ margin-top:0; }
+.webshow__devices{ position:relative; padding:0 13% 10% 0; }
+.webshow__devices::before{
+  content:''; position:absolute; inset:5% 0 0 10%; z-index:0; pointer-events:none;
+  background:radial-gradient(closest-side,rgba(177,172,85,.24),transparent);
+}
+.browser{
+  position:relative; z-index:1; border-radius:12px; overflow:hidden; background:#fff;
+  border:1px solid rgba(235,230,218,.16);
+  box-shadow:0 44px 100px -34px rgba(0,0,0,.95),0 0 0 1px rgba(177,172,85,.1);
+  transform:perspective(1700px) rotateY(-9deg) rotateX(3deg); transform-origin:100% 50%;
+  transition:transform 1s var(--ease);
+}
+.browser__bar{ display:flex; align-items:center; gap:6px; height:32px; padding:0 12px; background:#ECEAE4; }
+.browser__bar i{ width:10px; height:10px; border-radius:50%; background:#D3CEC4; }
+.browser__bar span{
+  margin-left:12px; flex:0 1 55%; height:19px; border-radius:6px; background:#fff;
+  color:#6E685E; font-size:.66rem; display:flex; align-items:center; padding-inline:10px;
+}
+.browser__view{ aspect-ratio:16/10; overflow:hidden; }
+.browser__view img,.phone__view img{ display:block; width:100%; height:auto; animation-play-state:paused; }
+.browser__view img{ animation:nv2-web-pc 26s var(--ease) infinite paused; }
+.phone{
+  position:absolute; right:0; bottom:0; z-index:2; width:27%;
+  padding:7px; border-radius:30px; background:#0C0B09;
+  border:1px solid rgba(235,230,218,.2); box-shadow:0 34px 80px -24px rgba(0,0,0,.95);
+  transform:perspective(1200px) rotateY(-14deg); transition:transform 1s var(--ease);
+}
+.phone__view{ aspect-ratio:9/19.5; overflow:hidden; border-radius:23px; background:#fff; }
+.phone__view img{ animation:nv2-web-mob 32s var(--ease) -6s infinite paused; }
+.webshow__devices.in .browser__view img,.webshow__devices.in .phone__view img{ animation-play-state:running; }
+@media (hover:hover){
+  .webshow__devices:hover .browser{ transform:perspective(1700px) rotateY(-3deg) rotateX(1deg); }
+  .webshow__devices:hover .phone{ transform:perspective(1200px) rotateY(-5deg) translateY(-8px); }
+  .webshow__devices:hover img{ animation-play-state:paused; }
+}
+/* posun = výška obrázku minus výška okna (počítáno z poměrů stran) */
+@keyframes nv2-web-pc{ 0%,7%{ transform:translateY(0); } 47%,53%{ transform:translateY(-79.9%); } 93%,100%{ transform:translateY(0); } }
+@keyframes nv2-web-mob{ 0%,7%{ transform:translateY(0); } 47%,53%{ transform:translateY(-85.2%); } 93%,100%{ transform:translateY(0); } }
+
+/* ── Doladění: tlačítka, karty ceníku, portfolio ── */
+.btn--primary::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,rgba(255,255,240,.42) 50%,transparent 65%);
+  transform:translateX(-130%); transition:transform .9s var(--ease);
+}
+.btn--primary:hover::after{ transform:translateX(130%); }
+.btn{ transition:background .4s,border-color .35s,color .35s,transform .35s var(--ease); }
+.btn:active{ transform:scale(.97); }
+.plan{ transition:opacity 1s var(--ease),transform .6s var(--ease),border-color .45s,box-shadow .6s var(--ease); }
+@media (hover:hover){
+  .plan:hover,.js .plan.reveal.in:hover{ transform:translateY(-6px); box-shadow:0 34px 80px -40px rgba(177,172,85,.45); }
+  .item:hover,.js .item.reveal.in:hover{ transform:translateY(-6px); box-shadow:0 34px 80px -40px rgba(177,172,85,.4); }
+}
+.item{ transition:border-color .45s,opacity .5s var(--ease),transform .6s var(--ease),box-shadow .6s var(--ease); }
+/* Práce: filtry zůstávají po ruce i při posouvání */
+.filters{
+  position:sticky; top:72px; z-index:30; padding-block:.8rem;
+  background:var(--bg); box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line); clip-path:inset(0 -100vmax -1px);
+}
+.filter{ min-height:44px; }
+
+/* ── Mobil ── */
+@media (max-width:1080px){
+  .shot{ flex-basis:min(84vw,640px); grid-template-columns:1fr; align-items:start; gap:1.2rem; }
+  .webshow__grid{ grid-template-columns:1fr; }
+  .webshow__devices{ max-width:640px; }
+}
+@media (max-width:860px){
+  .hero{ height:125vh; }
+  .showcase__arrow{ width:46px; height:46px; }
+  .shot__link{ padding-block:.55rem .35rem; }
+  .webshow__devices{ padding:0 16% 6% 0; }
+  .webshow{ padding-bottom:2.5rem; }
+  .phone{ width:33%; border-radius:24px; padding:5px; }
+  .phone__view{ border-radius:19px; }
+  .filters{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .filters::-webkit-scrollbar{ display:none; }
+  .filter{ flex:0 0 auto; }
+}
+
+/* ── Omezení pohybu: nic se samo nehýbe ── */
+@media (prefers-reduced-motion:reduce){
+  .hero{ height:100vh; height:100svh; }
+  .hero__floor::before,.browser__view img,.phone__view img{ animation:none; }
+  .showcase{ height:auto; }
+  .showcase__stage{ display:flex; flex-direction:row; }
+  .shot{ transform:none !important; opacity:1 !important; }
+  .btn--primary::after{ display:none; }
+}

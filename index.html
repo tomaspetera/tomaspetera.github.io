@@ -58,7 +58,7 @@
 
 <link rel="preload" as="image" href="assets/img/ring/younglions.webp">
 
-<link rel="stylesheet" href="assets/css/style.css?v=20261217">
+<link rel="stylesheet" href="assets/css/style.css?v=20261219">
 
 
 
@@ -350,6 +350,10 @@
 
   <div class="hero__stage">
 
+    <div class="hero__glow" id="heroGlow" aria-hidden="true"></div>
+
+    <div class="hero__floor" aria-hidden="true"></div>
+
     <div class="ring-wrap" id="ringWrap" aria-hidden="true">
 
       <div class="ring" id="ring">
@@ -554,6 +558,11 @@
 
 
 
+    <div class="showcase__nav">
+      <button type="button" class="showcase__arrow" data-dir="-1" aria-label="Předchozí projekt" aria-controls="stage">←</button>
+      <button type="button" class="showcase__arrow" data-dir="1" aria-label="Další projekt" aria-controls="stage">→</button>
+    </div>
+
     <div class="showcase__foot">
 
       <a href="prace.html" class="btn btn--ghost">
@@ -572,6 +581,24 @@
 
 </section>
 
+
+
+<!-- ══════ WEB — ukázka webu v prohlížeči a v mobilu ══════ -->
+<section class="webshow" id="web">
+  <div class="container webshow__grid">
+    <div class="webshow__text">
+      <p class="eyebrow reveal">Web a&nbsp;digitál</p>
+      <h2 class="h2 reveal">Ukaž návštěvníkům,<br><span class="accent">co nabízíš.</span></h2>
+      <p class="lead reveal">Navrhnu vzhled webu a&nbsp;vytvořím jeho stránky; potřebné funkce řeším s&nbsp;vývojářem.</p>
+      <p class="webshow__case reveal"><b>Therrapia</b><a class="shot__link" href="https://therrapia.cz/" target="_blank" rel="noopener" data-ext="web">Živý web <i>↗</i></a><a class="shot__link" href="prace.html?filtr=digital#work">Ukázky <i>→</i></a></p>
+      <a href="#contact" class="btn btn--primary reveal"><span>Probrat spolupráci</span></a>
+    </div>
+    <div class="webshow__devices reveal">
+      <div class="browser"><div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>therrapia.cz</span></div><div class="browser__view"><img src="assets/img/web/therrapia-web-pc.webp" alt="Web Therrapia na počítači – celá úvodní stránka" width="1280" height="3987" loading="lazy" decoding="async"></div></div>
+      <div class="phone"><div class="phone__view"><img src="assets/img/web/therrapia-web-mob.webp" alt="Web Therrapia na mobilu" width="520" height="7647" loading="lazy" decoding="async"></div></div>
+    </div>
+  </div>
+</section>
 
 
 <!-- ══════ SLUŽBY ══════ -->
@@ -1137,7 +1164,7 @@
 
 
 
-<script src="assets/js/main.js?v=20261217-klid"></script>
+<script src="assets/js/main.js?v=20261219"></script>
 
 <script src="assets/js/quiz.js?v=20261217-klid"></script>
 
