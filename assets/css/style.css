@@ -1106,7 +1106,7 @@ html{ scroll-padding-top:60px; }
   .webshow__devices{ max-width:640px; }
 }
 @media (max-width:860px){
-  .hero{ height:125vh; }
+  .hero{ height:108vh; }
   .showcase__arrow{ width:46px; height:46px; }
   .shot__link{ padding-block:.55rem .35rem; }
   .webshow__devices{ padding:0 16% 6% 0; }
