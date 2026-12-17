@@ -119,6 +119,7 @@ function vykresli(zamerit) {
     q.moznosti.forEach((m, i) => {
       const b = el('button', 'quiz__opt' + (odpovedi[q.klic] === m.id ? ' is-picked' : ''));
       b.type = 'button';
+      b.setAttribute('aria-pressed', odpovedi[q.klic] === m.id ? 'true' : 'false');   // vybraná odpověď i pro čtečku, ne jen barvou
       b.appendChild(el('b', null, 'ABC'[i]));
       const t = el('span');
       t.appendChild(el('strong', null, m.nadpis));

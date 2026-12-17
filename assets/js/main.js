@@ -66,7 +66,7 @@ if ('IntersectionObserver' in window) {
 }
 
 /* ═══════════ 2. MYŠ: jemné natočení prstence na úvodu ═══════════ */
-if (hasHover && $('#ring')) {
+if (hasHover && !REDUCED && $('#ring')) {
   addEventListener('mousemove', e => {
     mouseNX = (e.clientX / vw) * 2 - 1;
     mouseNY = (e.clientY / vh) * 2 - 1;
@@ -81,6 +81,7 @@ if (burger && menu) {
     burger.classList.toggle('on', on);
     document.body.classList.toggle('is-locked', on);
     burger.setAttribute('aria-expanded', on ? 'true' : 'false');     // čtečka obrazovky ohlásí, jestli je menu otevřené
+    ['main', 'footer', '#toTop'].forEach(s => { const n = $(s); if (n) n.inert = on; });   // klávesnice ani čtečka nevyjdou z otevřeného menu
   };
   burger.setAttribute('aria-controls', 'menu');
   burger.setAttribute('aria-expanded', 'false');
@@ -139,6 +140,10 @@ $$('.filter').forEach(btn => btn.addEventListener('click', () => {
   const f = btn.dataset.filter;
   items.forEach(it => it.classList.toggle('is-hidden', f !== 'all' && !it.dataset.cat.split(' ').includes(f)));
 }));
+// odkaz „Ukázky →“ ze služeb: prace.html?filtr=packaging předvolí filtr
+const presetFilter = new URLSearchParams(location.search).get('filtr');
+const presetBtn = $$('.filter').find(b => b.dataset.filter === presetFilter);
+if (presetBtn) presetBtn.click();
 
 const lb = $('#lb');
 if (lb && items.length) {
@@ -178,7 +183,8 @@ if (lb && items.length) {
     lbImg = next;
     lbTitle.textContent = el.dataset.title;
     lbMeta.textContent = el.dataset.meta;
-    lbDesc.textContent = el.dataset.desc;
+    const descEl = el.querySelector('.item__desc p');
+    lbDesc.textContent = descEl ? descEl.textContent : el.dataset.desc;
     // odkaz na živý web nebo Instagram jen u projektů, které ho mají (data-url v prace.html)
     if (lbLink) {
       const url = el.dataset.url;
@@ -317,7 +323,7 @@ if (contactEmail) {
       : 'Zadej úplnou e-mailovou adresu, například jmeno@firma.cz.');
   }
   function hideSuggestion() {
-    if (hint) { hint.hidden = true; hint.textContent = ''; }
+    if (hint) hint.textContent = '';   // oblast zůstává v dokumentu, aby čtečka nápovědu ohlásila
   }
   contactEmail.addEventListener('input', () => { hideSuggestion(); validateEmail(); });
   contactEmail.addEventListener('blur', () => {
@@ -341,7 +347,6 @@ if (contactEmail) {
       contactEmail.focus();
     });
     hint.append(button);
-    hint.hidden = false;
   });
   contactEmail.form.addEventListener('submit', e => {
     contactEmail.value = contactEmail.value.trim();
@@ -433,18 +438,22 @@ if (terminy.length && 'IntersectionObserver' in window) {
 const yearEl = $('#year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-  const id = a.getAttribute('href');
-  if (id.length < 2) return;
-  const t = document.querySelector(id);
-  if (!t) return;
-  e.preventDefault();
-  scrollTo({ top: t.getBoundingClientRect().top + scrollY - 60, behavior: REDUCED ? 'auto' : 'smooth' });
+/* Odkazy na sekce (#…) nechávají skok na prohlížeči: posune i pozici klávesnice. Odsazení pod hlavičkou dělá CSS (scroll-padding-top). */
+
+/* „Poptat“ v ceníku předvyplní balíček ve formuláři */
+$$('[data-sluzba]').forEach(a => a.addEventListener('click', () => {
+  const sel = $('form.form select[name="Služba"]');
+  if (sel && [...sel.options].some(o => o.text === a.dataset.sluzba)) {
+    sel.value = a.dataset.sluzba;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 }));
 
 /* ═══════════ 10. PRVKY PRO SMYČKU ═══════════ */
 const heroSection = $('#hero');
 const heroContent = $('#heroContent');
+// Shift+Tab zpátky do úvodu: text je po posunu průhledný, tak se úvod vrátí na obrazovku
+if (heroContent) heroContent.addEventListener('focusin', () => { if (parseFloat(heroContent.style.opacity) < .5) scrollTo({ top: 0 }); });
 const ringWrap = $('#ringWrap');
 const ringEl = $('#ring');
 const faces = $$('.ring__face');

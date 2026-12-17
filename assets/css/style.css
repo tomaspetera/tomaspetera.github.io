@@ -91,10 +91,10 @@ section{ position:relative; }
   z-index:900; width:44px; height:44px; border-radius:50%;
   border:1px solid var(--line); background:rgba(26,23,19,.8); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
   color:var(--ink-2); font-size:1rem; display:grid; place-items:center;
-  opacity:0; pointer-events:none; transform:translateY(10px);
-  transition:opacity .45s var(--ease),transform .45s var(--ease),border-color .35s,color .35s;
+  opacity:0; pointer-events:none; transform:translateY(10px); visibility:hidden;
+  transition:opacity .45s var(--ease),transform .45s var(--ease),border-color .35s,color .35s,visibility 0s linear .45s;
 }
-.totop.on{ opacity:1; pointer-events:auto; transform:none; }
+.totop.on{ opacity:1; pointer-events:auto; transform:none; visibility:visible; transition-delay:0s; }
 .totop:hover{ border-color:rgba(177,172,85,.6); color:var(--ink); }
 
 /* ═══ NAVIGACE ═══ */
@@ -616,7 +616,7 @@ section{ position:relative; }
 .form label > span{ font-size:.8rem; color:var(--ink-2); }
 .form input,.form textarea,.form select{
   width:100%; padding:.9rem 1rem; border-radius:6px;
-  background:transparent; border:1px solid var(--line); color:var(--ink);
+  background:transparent; border:1px solid rgba(235,230,218,.40); color:var(--ink);
   font-family:inherit; font-size:.93rem; resize:vertical;
   transition:border-color .35s,background .35s;
 }
@@ -630,7 +630,7 @@ section{ position:relative; }
 @supports (-webkit-touch-callout:none){
   .form input,.form textarea,.form select{ font-size:16px; }
 }
-.form input::placeholder,.form textarea::placeholder{ color:#706A60; }
+.form input::placeholder,.form textarea::placeholder{ color:#8F887D; }
 .form input:focus,.form textarea:focus,.form select:focus{
   outline:none; border-color:rgba(177,172,85,.65); background:rgba(177,172,85,.03);
 }
@@ -644,7 +644,7 @@ section{ position:relative; }
 }
 .form .file__label{
   display:flex; flex-direction:column; align-items:center; gap:.35rem;
-  padding:1.5rem 1rem; border:1px dashed var(--line); border-radius:6px;
+  padding:1.5rem 1rem; border:1px dashed rgba(235,230,218,.40); border-radius:6px;
   text-align:center; cursor:pointer; transition:border-color .4s,background .4s;
 }
 .file:hover .file__label{ border-color:rgba(177,172,85,.5); background:rgba(177,172,85,.03); }
@@ -937,3 +937,26 @@ html[lang="en"] .item::after{ content:'View project →'; }
 .nav__lang a[aria-current="true"],.nav__lang a:hover{color:var(--neon)}
 .nav__lang a:focus-visible{outline:2px solid var(--neon);outline-offset:3px}
 @media(max-width:860px){.nav{column-gap:.75rem}.nav__lang{margin-left:auto}.nav .burger{margin-left:0;flex-shrink:0}}
+
+/* 12/2026: klávesnice skočí s odkazem na sekci; hlavička nezakryje cíl */
+html{ scroll-padding-top:60px; }
+.file:has(input:focus-visible) .file__label{ outline:2px solid var(--neon); outline-offset:3px; }
+/* chyby formuláře: výrazná barva, ne šedá nápověda */
+.form [aria-invalid="true"]{ border-color:#E0866A; }
+.form__hint.is-error{ color:#E0866A; font-weight:500; }
+#emailHelp:empty{ margin-top:-1.1rem; }
+/* pro koho pracuju (úvod) */
+.hero__who{ margin-top:1rem; font-size:clamp(.85rem,1.05vw,.93rem); color:var(--ink-2); }
+/* Poptávka v hlavičce i na mobilu, menší */
+@media (max-width:860px){ .nav .btn--sm{ display:inline-flex; padding:.5rem .85rem; font-size:.72rem; flex-shrink:0; } }
+@media (max-width:360px){ .nav .btn--sm{ padding:.45rem .65rem; } .nav{ column-gap:.5rem; } }
+/* služby: odkaz na ukázky v portfoliu */
+.rejstrik__more{ display:flex; width:max-content; gap:.45rem; margin-top:.9rem; font-size:.85rem; color:var(--ink); border-bottom:1px solid var(--line-2); padding-bottom:.15rem; transition:border-color .3s,gap .3s; }
+.rejstrik__more i{ font-style:normal; color:var(--neon-2); }
+.rejstrik__more:hover{ border-color:var(--neon-2); gap:.7rem; }
+/* detail projektu: odkaz k poptávce */
+.lb__link--cta{ border-color:var(--neon-2); color:var(--ink); }
+.lb__link:not([hidden]) ~ .lb__link{ margin-left:1.4rem; }
+.page-head__h1{ font:inherit; letter-spacing:normal; }
+.page-head__h1 > span{ display:block; }
+.page-head__h1 .page-head__title{ font-family:'Unbounded',sans-serif; line-height:1.15; }

@@ -193,6 +193,8 @@ document.addEventListener('click', e => {
     a.closest('.showcase__foot') ? 'showcase' :
     a.closest('.shot') ? 'showcase-projekt' :
     a.closest('.quiz') ? 'kviz' :
+    a.closest('.lb') ? 'detail-projektu' :
+    a.closest('.rejstrik') ? 'sluzby' :
     a.closest('.contact-cta') ? 'konec-portfolia' :
     a.closest('.thanks__cta') ? 'dekuji' :
     a.closest('.footer') ? 'paticka' : null;
@@ -203,6 +205,8 @@ document.addEventListener('click', e => {
   let kam = href.replace(/^.*[#/]/, '').replace(/\.html$/, '') || href;
   if (kde === 'cenik') kam = text(a.closest('.plan').querySelector('h3'));
   if (kde === 'showcase-projekt') kam = text(a.closest('.shot').querySelector('h3'));
+  if (kde === 'detail-projektu') kam = text(document.getElementById('lbTitle'));
+  if (kde === 'sluzby') kam = (href.match(/filtr=(\w+)/) || [, kam])[1];
   track('cta_click', { cil: kde + ' > ' + kam });
 });
 

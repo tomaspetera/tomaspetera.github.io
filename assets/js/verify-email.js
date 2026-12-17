@@ -27,13 +27,14 @@
     delivery: text('Odeslání se nepodařilo potvrdit. Zkus stejnou poptávku odeslat znovu.', 'Sending could not be confirmed. Try submitting the same enquiry again.'),
     unavailable: text('Ověření teď není dostupné. Zkus to později nebo mi napiš přímo e-mailem.', 'Verification is currently unavailable. Try later or email me directly.')
   };
-  function say(message) { status.textContent = message; }
+  function say(message, error) { status.textContent = message; status.classList.toggle('is-error', !!error); }
   function label() { caption.textContent = challenge ? text('Ověřit a odeslat poptávku', 'Verify and send enquiry') : text('Odeslat ověřovací kód', 'Send verification code'); }
   function reset() {
     generation++; challenge = ''; verifiedAddress = ''; code.value = ''; code.required = false; code.disabled = true;
     group.hidden = true; label();
   }
   email.addEventListener('input', () => { reset(); say(''); });
+  code.addEventListener('input', () => code.removeAttribute('aria-invalid'));
   async function api(path, body) {
     const response = await fetch(new URL(path, form.action), {
       method:'POST', mode:'cors', credentials:'omit',
@@ -86,7 +87,12 @@
     if (busy) return;
     busy = true; submit.disabled = true; resend.disabled = true; form.setAttribute('aria-busy','true');
     try { await action(); }
-    catch (e) { say(errors[e.message] || errors.unavailable); }
+    catch (e) {
+      const key = errors[e.message] ? e.message : 'unavailable';
+      say(errors[key], true);
+      window.dispatchEvent(new CustomEvent('stats:event',{detail:{name:'form_error',data:{chyba:key}}}));
+      if (['code','expired','attempts'].includes(key) && !code.disabled) { code.setAttribute('aria-invalid','true'); code.focus(); }
+    }
     finally { busy=false; submit.disabled=false; resend.disabled=false; form.removeAttribute('aria-busy'); }
   }
   resend.addEventListener('click', () => {
@@ -96,7 +102,7 @@
     e.preventDefault();
     if (!form.reportValidity()) return;
     const files=[...form.elements.attachment.files];
-    if (files.length>10 || files.reduce((sum,f)=>sum+f.size,0)>10*1024*1024) { say(errors.size); return; }
+    if (files.length>10 || files.reduce((sum,f)=>sum+f.size,0)>10*1024*1024) { say(errors.size, true); window.dispatchEvent(new CustomEvent('stats:event',{detail:{name:'form_error',data:{chyba:'size'}}})); return; }
     if (!challenge || email.value.trim() !== verifiedAddress) { reset(); run(requestCode); return; }
     run(async () => {
       say(text('Ověřuji kód a odesílám poptávku…', 'Verifying the code and sending your enquiry…'));
