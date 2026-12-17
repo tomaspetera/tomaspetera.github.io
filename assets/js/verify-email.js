@@ -11,6 +11,7 @@
   const submit = form.querySelector('button[type="submit"]');
   const caption = submit.querySelector('span');
   const captcha = document.getElementById('contactChallenge');
+  const codeHelp = document.getElementById('codeHelp');
   let challenge = '', verifiedAddress = '', busy = false, widget, captchaReady, lastRequest = 0;
   let generation = 0;
   const errors = {
@@ -28,7 +29,12 @@
     unavailable: text('Ověření teď není dostupné. Zkus to později nebo mi napiš přímo e-mailem.', 'Verification is currently unavailable. Try later or email me directly.')
   };
   function say(message, error) { status.textContent = message; status.classList.toggle('is-error', !!error); }
-  function label() { caption.textContent = challenge ? text('Ověřit a odeslat poptávku', 'Verify and send enquiry') : text('Odeslat ověřovací kód', 'Send verification code'); }
+  function label() {
+    caption.textContent = challenge ? text('Odeslat poptávku', 'Send enquiry') : text('Odeslat ověřovací kód', 'Send verification code');
+    // po odeslání kódu je hlavní krok opsat kód, tlačítko jen jako záloha
+    submit.classList.toggle('btn--primary', !challenge); submit.classList.toggle('btn--ghost', !!challenge);
+    if (codeHelp) codeHelp.hidden = !!challenge;
+  }
   function reset() {
     generation++; challenge = ''; verifiedAddress = ''; code.value = ''; code.required = false; code.disabled = true;
     group.hidden = true; label();
@@ -90,7 +96,7 @@
     group.hidden = false; code.disabled = false; code.required = true; code.value = ''; label();
     captcha.hidden = true;
     window.dispatchEvent(new CustomEvent('stats:event',{detail:{name:'form_code_sent'}}));
-    say(text('Kód jsem poslal na ', 'I’ve sent a code to ') + address + text('. Platí 10 minut. Zkontroluj i spam.', '. It is valid for 10 minutes. Check your spam folder too.'));
+    say(text('Kód jsem poslal na ', 'I’ve sent a code to ') + address + text('. Opiš ho sem a poptávka odejde sama. Platí 10 minut, zkontroluj i spam.', '. Type it in here and your enquiry is sent automatically. It is valid for 10 minutes; check your spam folder too.'));
     code.focus();
   }
   async function run(action) {
