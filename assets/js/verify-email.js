@@ -34,7 +34,13 @@
     group.hidden = true; label();
   }
   email.addEventListener('input', () => { reset(); say(''); });
-  code.addEventListener('input', () => code.removeAttribute('aria-invalid'));
+  code.addEventListener('input', () => {
+    code.removeAttribute('aria-invalid');
+    // šest číslic = poptávka odejde sama, bez dalšího kliknutí
+    if (challenge && !busy && /^\d{6}$/.test(code.value.trim())) form.requestSubmit();
+  });
+  // kontrolu proti spamu načíst už při vyplňování, ať se po kliknutí nečeká
+  form.addEventListener('focusin', () => { if (!captchaReady && !window.turnstile) preload(); }, {once:true});
   async function api(path, body) {
     const response = await fetch(new URL(path, form.action), {
       method:'POST', mode:'cors', credentials:'omit',
@@ -45,13 +51,17 @@
     if (!response.ok) throw new Error(result.error || 'unavailable');
     return result;
   }
-  function turnstileToken() {
-    if (!captchaReady) captchaReady = new Promise((resolve,reject) => {
+  function preload() {
+    captchaReady = new Promise((resolve,reject) => {
       const script = document.createElement('script');
       script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       script.async = true; script.onload = resolve; script.onerror = () => reject(new Error('challenge'));
       document.head.appendChild(script);
     }).catch(error => { captchaReady = null; throw error; });
+    captchaReady.catch(() => {});
+  }
+  function turnstileToken() {
+    if (!captchaReady) preload();
     return captchaReady.then(() => new Promise((resolve,reject) => {
       captcha.hidden = false;
       if (widget !== undefined) window.turnstile.remove(widget);
