@@ -507,6 +507,7 @@ let heroRange = 1, heroTop = 0, lastRot = 999;
 let sySmooth = scrollY, smoothInit = false;
 let showcaseTop = 0, showcaseH = 0;
 let timelineTop = 0, timelineH = 0;
+let markTop = 0;                 // pozice loga pod hero (čte se jen v measure)
 let sectionTops = [];            // pozice sekcí pro zvýraznění v hlavičce (čtou se jen v measure)
 
 function measure() {
@@ -524,6 +525,7 @@ function measure() {
     timelineTop = timeline.getBoundingClientRect().top + sy;
     timelineH = timeline.offsetHeight;
   }
+  if (heroMark) markTop = heroMark.getBoundingClientRect().top + sy;
   sectionTops = sections.map(el => el.getBoundingClientRect().top + sy);
 }
 
@@ -594,8 +596,8 @@ function frame(t = 0) {
     }
   }
 
-  // ── logo pod prstencem se skládá během prvních dvou třetin obrazovky scrollu ──
-  if (heroMark && !REDUCED) heroMark.style.setProperty('--p', clamp(sySmooth / (vh * .65)).toFixed(3));
+  // ── logo pod hero se vykreslí zleva doprava, jak vyjíždí do obrazovky (0 = obrys, 1 = plné) ──
+  if (heroMark && !REDUCED) heroMark.style.setProperty('--p', clamp((sySmooth + vh * .92 - markTop) / (vh * .5)).toFixed(3));
 
   // ── text v hero ───────────────────────────────────
   if (heroContent && !REDUCED) {

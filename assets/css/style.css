@@ -972,33 +972,33 @@ html{ scroll-padding-top:60px; }
   background:radial-gradient(closest-side,rgba(177,172,85,.3),rgba(177,172,85,.09) 50%,transparent 75%);
   will-change:transform;
 }
-/* logo se při scrollování skládá z písmen rozházených v hloubce (--p nastavuje main.js, 0 = rozházené, 1 = složené) */
+/* logo pod hero: tenký olivový obrys se při scrollu zleva doprava vyplní krémovou (--p nastavuje main.js, 0 = obrys, 1 = plné) */
 .hero__mark{
-  --p:1; position:absolute; left:0; right:0; bottom:clamp(1.6rem,6svh,4.5rem); z-index:2; pointer-events:none;
-  display:flex; justify-content:center; perspective:900px;
+  --p:1; position:relative; z-index:1; pointer-events:none;
+  display:flex; justify-content:center; padding:clamp(3.5rem,12vh,8rem) var(--pad,1.25rem) clamp(1.5rem,5vh,3.5rem);
 }
 .js .hero__mark{ --p:0; }
 .hero__mark-word{
-  position:relative; display:flex; align-items:flex-start; transform-style:preserve-3d;
-  font-family:'Unbounded',sans-serif; font-weight:500; line-height:1; white-space:nowrap;
-  font-size:clamp(2.1rem,8.2vw,7rem); color:var(--ink);
+  position:relative; display:grid;
+  font-family:'Unbounded',sans-serif; font-weight:500; line-height:1.1; white-space:nowrap;
+  font-size:clamp(2.1rem,8.2vw,7rem);
 }
-.hero__mark-word span,.hero__mark-word i{
-  --a:clamp(0, (var(--p) - var(--d)) / .6, 1);
-  --b:calc(1 - var(--a));
-  display:inline-block; font-style:normal;
-  transform:translate3d(calc(var(--x) * var(--b) * 1vw),calc(var(--y) * var(--b) * 1vh),calc(var(--z) * var(--b) * 1px))
-            rotateX(calc(var(--r) * var(--b) * 1deg)) rotateY(calc(var(--r) * var(--b) * -.6deg));
-  opacity:calc(.07 + .93 * var(--a));
-  text-shadow:0 0 calc(var(--a) * 34px) rgba(177,172,85,.55);
+.hero__mark-word>span{ grid-area:1/1; }
+.hero__mark-word i{ font-style:normal; font-size:.32em; margin-left:.12em; vertical-align:top; }
+.hero__mark-line{ color:transparent; -webkit-text-stroke:1px rgba(177,172,85,.55); }
+.hero__mark-fill{ color:var(--ink); clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0); }
+.hero__mark-fill i{ color:var(--neon); }
+/* světelný pruh na hraně, kde se písmo vyplňuje; na konci zhasne */
+.hero__mark-word::before{
+  content:''; position:absolute; top:-.1em; bottom:-.1em; width:.9em; left:calc(var(--p) * 100% - .45em);
+  background:linear-gradient(90deg,transparent,rgba(177,172,85,.35),transparent);
+  opacity:calc(min(var(--p) * 8, (1 - var(--p)) * 8, 1)); filter:blur(6px);
 }
-.hero__mark-word i{ font-size:.32em; margin-left:.12em; color:var(--neon); }
-.hero__mark-gap{ width:.32em; }
-/* olivová linka pod logem se dotáhne, až je logo složené */
+/* olivová linka pod logem se dotahuje spolu s výplní */
 .hero__mark-word::after{
-  content:''; position:absolute; left:0; right:0; bottom:-.28em; height:1px;
+  content:''; position:absolute; left:0; right:0; bottom:-.2em; height:1px;
   background:linear-gradient(90deg,transparent,var(--neon),transparent);
-  transform:scaleX(clamp(0, (var(--p) - .55) / .45, 1)); opacity:.8;
+  transform:scaleX(var(--p)); transform-origin:left; opacity:.8;
 }
 /* desky: tenký olivový okraj a odlesk, který přejíždí podle natočení (--g nastavuje main.js) */
 .ring__face{ border-color:rgba(177,172,85,.2); }
@@ -1062,11 +1062,8 @@ html{ scroll-padding-top:60px; }
 .webshow__tabs button:focus-visible{ outline:2px solid var(--neon); outline-offset:3px; }
 .webshow__pick .webshow__case{ margin-top:1.2rem; }
 .webshow__case[hidden]{ display:none; }
-.webshow__note{ font-size:.9rem; color:var(--muted); }
 .webshow__panel:not([hidden]){ animation:nv2-ws-in .6s var(--ease); }
 @keyframes nv2-ws-in{ from{ opacity:0; transform:translateY(14px); } }
-.webshow__mock-pc{ position:relative; z-index:1; display:block; width:100%; height:auto; border-radius:12px; box-shadow:0 44px 100px -34px rgba(0,0,0,.95),0 0 0 1px rgba(177,172,85,.1); }
-.webshow__mock-mob{ position:absolute; right:0; bottom:0; z-index:2; width:30%; height:auto; border-radius:18px; box-shadow:0 34px 80px -24px rgba(0,0,0,.95); }
 .webshow__devices::before{
   content:''; position:absolute; inset:5% 0 0 10%; z-index:0; pointer-events:none;
   background:radial-gradient(closest-side,rgba(177,172,85,.24),transparent);
@@ -1086,7 +1083,7 @@ html{ scroll-padding-top:60px; }
 }
 .browser__view{ aspect-ratio:16/10; overflow:hidden; }
 .browser__view img,.phone__view img{ display:block; width:100%; height:auto; animation-play-state:paused; }
-.browser__view img{ animation:nv2-web-pc 26s var(--ease) infinite paused; }
+.browser__view img{ --e:-79.9%; animation:nv2-web-pc 26s var(--ease) infinite paused; }
 .phone{
   position:absolute; right:0; bottom:0; z-index:2; width:27%;
   padding:7px; border-radius:30px; background:#0C0B09;
@@ -1094,7 +1091,7 @@ html{ scroll-padding-top:60px; }
   transform:perspective(1200px) rotateY(-14deg); transition:transform 1s var(--ease);
 }
 .phone__view{ aspect-ratio:9/19.5; overflow:hidden; border-radius:23px; background:#fff; }
-.phone__view img{ animation:nv2-web-mob 32s var(--ease) -6s infinite paused; }
+.phone__view img{ --e:-85.2%; animation:nv2-web-mob 32s var(--ease) -6s infinite paused; }
 .webshow__devices.in .browser__view img,.webshow__devices.in .phone__view img{ animation-play-state:running; }
 @media (hover:hover){
   .webshow__devices:hover .browser{ transform:perspective(1700px) rotateY(-3deg) rotateX(1deg); }
@@ -1102,8 +1099,8 @@ html{ scroll-padding-top:60px; }
   .webshow__devices:hover img{ animation-play-state:paused; }
 }
 /* posun = výška obrázku minus výška okna (počítáno z poměrů stran) */
-@keyframes nv2-web-pc{ 0%,7%{ transform:translateY(0); } 47%,53%{ transform:translateY(-79.9%); } 93%,100%{ transform:translateY(0); } }
-@keyframes nv2-web-mob{ 0%,7%{ transform:translateY(0); } 47%,53%{ transform:translateY(-85.2%); } 93%,100%{ transform:translateY(0); } }
+@keyframes nv2-web-pc{ 0%,7%{ transform:translateY(0); } 47%,53%{ transform:translateY(var(--e)); } 93%,100%{ transform:translateY(0); } }
+@keyframes nv2-web-mob{ 0%,7%{ transform:translateY(0); } 47%,53%{ transform:translateY(var(--e)); } 93%,100%{ transform:translateY(0); } }
 
 /* ── Doladění: tlačítka, karty ceníku, portfolio ── */
 .btn--primary::after{
@@ -1149,7 +1146,7 @@ html{ scroll-padding-top:60px; }
 /* ── Omezení pohybu: nic se samo nehýbe ── */
 @media (prefers-reduced-motion:reduce){
   .hero{ height:100vh; height:100svh; }
-  .browser__view img,.phone__view img{ animation:none; }
+  .browser__view img,.phone__view img{ --e:-85.2%; animation:none; }
   .hero__mark,.js .hero__mark{ --p:1; }
   .webshow__panel:not([hidden]){ animation:none; }
   .showcase{ height:auto; }
