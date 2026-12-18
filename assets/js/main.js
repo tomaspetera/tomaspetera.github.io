@@ -411,6 +411,28 @@ setTimeout(() => {
   });
 }, 5000);
 
+/* Web a digitál: přepínání ukázek webů (záložky, šipky vlevo/vpravo). */
+const wsTabs = $$('.webshow__tabs [role="tab"]');
+wsTabs.forEach((t, i) => {
+  const pick = () => {
+    wsTabs.forEach(o => {
+      const on = o === t;
+      o.setAttribute('aria-selected', on);
+      o.tabIndex = on ? 0 : -1;
+      document.getElementById(o.getAttribute('aria-controls')).hidden = !on;
+    });
+    $$('.webshow__case[data-ws]').forEach(c => { c.hidden = c.dataset.ws !== t.id.slice(5); });
+  };
+  t.addEventListener('click', pick);
+  t.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = wsTabs[(i + d + wsTabs.length) % wsTabs.length];
+    n.focus(); n.click();
+  });
+});
+
 /* ═══════════ 9. ROK, KOTVY ═══════════ */
 /* Nejbližší volný hovor: údaj chodí z mého serveru, ne přímo z Googlu. Načte se, až když se místo blíží k obrazovce.
    Když nepřijde, je prázdný nebo už prošel, prvky zůstanou skryté a na stránce se nic nezmění. */
@@ -456,6 +478,7 @@ const heroContent = $('#heroContent');
 if (heroContent) heroContent.addEventListener('focusin', () => { if (parseFloat(heroContent.style.opacity) < .5) scrollTo({ top: 0 }); });
 const ringWrap = $('#ringWrap');
 const heroGlow = $('#heroGlow');
+const heroMark = $('#heroMark');
 let autoRot = 0, lastT = 0, heroOn = true;
 const ringEl = $('#ring');
 const faces = $$('.ring__face');
@@ -570,6 +593,9 @@ function frame(t = 0) {
       });
     }
   }
+
+  // ── logo pod prstencem se skládá během prvních dvou třetin obrazovky scrollu ──
+  if (heroMark && !REDUCED) heroMark.style.setProperty('--p', clamp(sySmooth / (vh * .65)).toFixed(3));
 
   // ── text v hero ───────────────────────────────────
   if (heroContent && !REDUCED) {

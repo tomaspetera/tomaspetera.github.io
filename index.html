@@ -58,7 +58,7 @@
 
 <link rel="preload" as="image" href="assets/img/ring/younglions.webp">
 
-<link rel="stylesheet" href="assets/css/style.css?v=20261219">
+<link rel="stylesheet" href="assets/css/style.css?v=20261220">
 
 
 
@@ -352,7 +352,7 @@
 
     <div class="hero__glow" id="heroGlow" aria-hidden="true"></div>
 
-    <div class="hero__floor" aria-hidden="true"></div>
+    <div class="hero__mark" id="heroMark" aria-hidden="true"><div class="hero__mark-word"><span style="--x:-45.8;--y:-8.0;--z:-700;--r:-80;--d:0.0">T</span><span style="--x:-19.2;--y:-23.5;--z:130;--r:33;--d:0.134">o</span><span style="--x:-31.9;--y:-26.7;--z:-649;--r:56;--d:0.125">m</span><span style="--x:-14.6;--y:-21.2;--z:-198;--r:16;--d:0.225">á</span><span style="--x:-12.3;--y:-22.6;--z:-364;--r:26;--d:0.27">š</span><span class="hero__mark-gap"></span><span style="--x:5.9;--y:-28.4;--z:-137;--r:69;--d:0.11">P</span><span style="--x:2.1;--y:-19.0;--z:-551;--r:0;--d:0.133">e</span><span style="--x:12.1;--y:-19.6;--z:-404;--r:4;--d:0.206">t</span><span style="--x:23.0;--y:-9.7;--z:-214;--r:-67;--d:0.283">e</span><span style="--x:38.9;--y:-14.1;--z:174;--r:-35;--d:0.078">r</span><span style="--x:41.9;--y:-24.8;--z:39;--r:42;--d:0.126">a</span><i style="--x:34;--y:-26.1;--z:-500;--r:120;--d:.3">®</i></div></div>
 
     <div class="ring-wrap" id="ringWrap" aria-hidden="true">
 
@@ -590,12 +590,22 @@
       <p class="eyebrow reveal">Web a&nbsp;digitál</p>
       <h2 class="h2 reveal">Ukaž návštěvníkům,<br><span class="accent">co nabízíš.</span></h2>
       <p class="lead reveal">Navrhnu vzhled webu a&nbsp;vytvořím jeho stránky; potřebné funkce řeším s&nbsp;vývojářem.</p>
-      <p class="webshow__case reveal"><b>Therrapia</b><a class="shot__link" href="https://therrapia.cz/" target="_blank" rel="noopener" data-ext="web">Živý web <i>↗</i></a><a class="shot__link" href="prace.html?filtr=digital#work">Ukázky <i>→</i></a></p>
+      <div class="webshow__pick reveal">
+        <div class="webshow__tabs" role="tablist" aria-label="Weby"><button type="button" role="tab" id="ws-t-therrapia" aria-selected="true" aria-controls="ws-p-therrapia">Therrapia</button><button type="button" role="tab" id="ws-t-lekiq" aria-selected="false" aria-controls="ws-p-lekiq" tabindex="-1">LekIQ</button></div>
+        <p class="webshow__case" data-ws="therrapia"><a class="shot__link" href="https://therrapia.cz/" target="_blank" rel="noopener" data-ext="web">Živý web <i>↗</i></a><a class="shot__link" href="prace.html?filtr=digital#work">Ukázky <i>→</i></a></p>
+        <p class="webshow__case" data-ws="lekiq" hidden><span class="webshow__note">Bakalářský projekt · nerealizovaný návrh</span><a class="shot__link" href="prace.html#lekiq">Ukázky <i>→</i></a></p>
+      </div>
       <a href="#contact" class="btn btn--primary reveal"><span>Probrat spolupráci</span></a>
     </div>
     <div class="webshow__devices reveal">
-      <div class="browser"><div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>therrapia.cz</span></div><div class="browser__view"><img src="assets/img/web/therrapia-web-pc.webp" alt="Web Therrapia na počítači – celá úvodní stránka" width="1280" height="3987" loading="lazy" decoding="async"></div></div>
-      <div class="phone"><div class="phone__view"><img src="assets/img/web/therrapia-web-mob.webp" alt="Web Therrapia na mobilu" width="520" height="7647" loading="lazy" decoding="async"></div></div>
+      <div class="webshow__panel" id="ws-p-therrapia" role="tabpanel" aria-labelledby="ws-t-therrapia">
+        <div class="browser"><div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>therrapia.cz</span></div><div class="browser__view"><img src="assets/img/web/therrapia-web-pc.webp" alt="Web Therrapia na počítači – celá úvodní stránka" width="1280" height="3987" loading="lazy" decoding="async"></div></div>
+        <div class="phone"><div class="phone__view"><img src="assets/img/web/therrapia-web-mob.webp" alt="Web Therrapia na mobilu" width="520" height="7647" loading="lazy" decoding="async"></div></div>
+      </div>
+      <div class="webshow__panel webshow__panel--mock" id="ws-p-lekiq" role="tabpanel" aria-labelledby="ws-t-lekiq" hidden>
+        <img class="webshow__mock-pc" src="assets/img/web/lekiq-web-pc.webp" alt="Návrh webu LekIQ na notebooku – článek blogu" width="1000" height="800" loading="lazy" decoding="async">
+        <img class="webshow__mock-mob" src="assets/img/web/lekiq-web-mob.webp" alt="Návrh webu LekIQ na mobilu – úvodní stránka" width="480" height="720" loading="lazy" decoding="async">
+      </div>
     </div>
   </div>
 </section>
@@ -1164,7 +1174,7 @@
 
 
 
-<script src="assets/js/main.js?v=20261219"></script>
+<script src="assets/js/main.js?v=20261220"></script>
 
 <script src="assets/js/quiz.js?v=20261217-klid"></script>
 
