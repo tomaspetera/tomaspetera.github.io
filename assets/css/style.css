@@ -525,13 +525,29 @@ section{ position:relative; }
 
 /* hlavní reference: citace + náhled projektu */
 .refs__grid:has(> .ref--hero:only-child){ grid-template-columns:1fr; }
-/* víc citací: dvě vedle sebe, patička pod sebou */
-.refs__grid:has(> .ref--hero + .ref--hero){ grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
-.ref--hero:not(:only-child){ max-width:none; display:flex; flex-direction:column; }
+/* víc citací: vodorovný pás, na mobilu vykukuje další karta; posouvá se sám (main.js) */
+.refs__grid:has(> .ref--hero + .ref--hero){
+  display:flex; gap:1rem; max-width:none; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.refs__grid::-webkit-scrollbar{ display:none; }
+.ref--hero:not(:only-child){ flex:0 0 calc(50% - .5rem); max-width:none; display:flex; flex-direction:column; scroll-snap-align:start; }
 .ref--hero:not(:only-child) .ref__body{ flex:1; }
 .ref--hero:not(:only-child) blockquote{ font-size:clamp(1rem,1.25vw,1.12rem); }
 .ref--hero:not(:only-child) .ref__foot{ grid-template-columns:1fr; margin-top:auto; }
 .ref--hero:not(:only-child) .ref__link{ justify-self:start; }
+@media (max-width:860px){
+  .ref--hero:not(:only-child){ flex-basis:86%; }
+  .ref--hero:not(:only-child) .ref__body{ padding:1.5rem 1.3rem; gap:1.1rem; }
+  .ref--hero:not(:only-child) blockquote{ font-size:.97rem; line-height:1.55; }
+  .ref--hero:not(:only-child) .ref__mark{ font-size:3.2rem; }
+  .ref--hero:not(:only-child) .ref__foot{ padding-top:1.1rem; gap:.9rem; }
+}
+.refs__dots{ display:flex; justify-content:center; gap:.2rem; margin-top:1.2rem; }
+.refs__dots[hidden]{ display:none; }
+.refs__dots button{ width:28px; height:28px; padding:0; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
+.refs__dots button::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--line-2); transition:background .3s, transform .3s; }
+.refs__dots button[aria-current="true"]::before{ background:var(--neon); transform:scale(1.25); }
 .ref--hero{
   display:block; padding:0; max-width:1000px;
   background:linear-gradient(135deg, var(--bg-2), var(--bg) 70%);

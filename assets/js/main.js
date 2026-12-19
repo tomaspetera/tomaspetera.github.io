@@ -676,4 +676,47 @@ measure();
   addEventListener(ev, wake, { passive: true }));
 wake();
 
+// reference: pás se sám posouvá, dokud do něj člověk nesáhne; tečky pod ním přepínají
+document.querySelectorAll('.refs__grid').forEach(track => {
+  const cards = [...track.querySelectorAll('.ref')];
+  if (cards.length < 2) return;
+  const cs = document.documentElement.lang === 'cs';
+  const dots = document.createElement('div');
+  dots.className = 'refs__dots';
+  dots.setAttribute('role', 'group');
+  dots.setAttribute('aria-label', cs ? 'Přepínání referencí' : 'Switch testimonials');
+  let idx = 0, stopped = REDUCED, visible = false;
+  const go = i => track.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: REDUCED ? 'auto' : 'smooth' });
+  const stop = () => { stopped = true; };
+  cards.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', (cs ? 'Reference ' : 'Testimonial ') + (i + 1));
+    b.addEventListener('click', () => { stop(); go(i); });
+    dots.append(b);
+  });
+  track.after(dots);
+  const fits = () => track.scrollWidth <= track.clientWidth + 2;
+  const sync = () => {
+    const x = track.scrollLeft;
+    idx = cards.reduce((best, c, i) => Math.abs(c.offsetLeft - cards[0].offsetLeft - x) < Math.abs(cards[best].offsetLeft - cards[0].offsetLeft - x) ? i : best, 0);
+    [...dots.children].forEach((b, i) => b.setAttribute('aria-current', i === idx));
+    dots.hidden = fits();
+  };
+  track.addEventListener('scroll', sync, { passive: true });
+  addEventListener('resize', sync, { passive: true });
+  sync();
+  ['pointerdown', 'wheel', 'keydown'].forEach(ev => track.addEventListener(ev, stop, { passive: true }));
+  let hover = false;
+  track.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
+  track.addEventListener('pointerleave', () => { hover = false; });
+  // karty mimo obraz by jinak zůstaly neviditelné (reveal je hlídá jen svisle)
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) cards.forEach(c => c.classList.add('in')); }, { threshold: .4 }).observe(track);
+  setInterval(() => {
+    if (stopped || hover || !visible || fits() || document.hidden) return;
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    go(atEnd ? 0 : Math.min(idx + 1, cards.length - 1));
+  }, 6000);
+});
+
 })();
