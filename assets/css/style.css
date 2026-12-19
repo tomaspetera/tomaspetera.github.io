@@ -525,6 +525,13 @@ section{ position:relative; }
 
 /* hlavní reference: citace + náhled projektu */
 .refs__grid:has(> .ref--hero:only-child){ grid-template-columns:1fr; }
+/* víc citací: dvě vedle sebe, patička pod sebou */
+.refs__grid:has(> .ref--hero + .ref--hero){ grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); }
+.ref--hero:not(:only-child){ max-width:none; display:flex; flex-direction:column; }
+.ref--hero:not(:only-child) .ref__body{ flex:1; }
+.ref--hero:not(:only-child) blockquote{ font-size:clamp(1rem,1.25vw,1.12rem); }
+.ref--hero:not(:only-child) .ref__foot{ grid-template-columns:1fr; margin-top:auto; }
+.ref--hero:not(:only-child) .ref__link{ justify-self:start; }
 .ref--hero{
   display:block; padding:0; max-width:1000px;
   background:linear-gradient(135deg, var(--bg-2), var(--bg) 70%);
