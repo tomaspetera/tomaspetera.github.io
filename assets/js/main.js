@@ -698,9 +698,12 @@ document.querySelectorAll('.refs__grid').forEach(track => {
   track.after(dots);
   const fits = () => track.scrollWidth <= track.clientWidth + 2;
   const sync = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    // kam až se pás ke každé kartě dostane; na počítači jsou vidět dvě naráz, poslední tečka by vedla na stejné místo
+    const pos = cards.map(c => Math.min(c.offsetLeft - cards[0].offsetLeft, max));
     const x = track.scrollLeft;
-    idx = cards.reduce((best, c, i) => Math.abs(c.offsetLeft - cards[0].offsetLeft - x) < Math.abs(cards[best].offsetLeft - cards[0].offsetLeft - x) ? i : best, 0);
-    [...dots.children].forEach((b, i) => b.setAttribute('aria-current', i === idx));
+    idx = pos.reduce((best, p, i) => Math.abs(p - x) < Math.abs(pos[best] - x) ? i : best, 0);
+    [...dots.children].forEach((b, i) => { b.hidden = i > 0 && pos[i] - pos[i - 1] < 4; b.setAttribute('aria-current', i === idx); });
     dots.hidden = fits();
   };
   track.addEventListener('scroll', sync, { passive: true });

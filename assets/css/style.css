@@ -544,7 +544,7 @@ section{ position:relative; }
   .ref--hero:not(:only-child) .ref__foot{ padding-top:1.1rem; gap:.9rem; }
 }
 .refs__dots{ display:flex; justify-content:center; gap:.2rem; margin-top:1.2rem; }
-.refs__dots[hidden]{ display:none; }
+.refs__dots[hidden], .refs__dots button[hidden]{ display:none; }
 .refs__dots button{ width:28px; height:28px; padding:0; border:0; background:none; cursor:pointer; display:grid; place-items:center; }
 .refs__dots button::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--line-2); transition:background .3s, transform .3s; }
 .refs__dots button[aria-current="true"]::before{ background:var(--neon); transform:scale(1.25); }
