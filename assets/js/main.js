@@ -685,9 +685,10 @@ document.querySelectorAll('.refs__grid').forEach(track => {
   dots.className = 'refs__dots';
   dots.setAttribute('role', 'group');
   dots.setAttribute('aria-label', cs ? 'Přepínání referencí' : 'Switch testimonials');
-  let idx = 0, stopped = REDUCED, visible = false;
+  let idx = 0, pausedUntil = 0, visible = false;
   const go = i => track.scrollTo({ left: cards[i].offsetLeft - cards[0].offsetLeft, behavior: REDUCED ? 'auto' : 'smooth' });
-  const stop = () => { stopped = true; };
+  // po doteku nebo kliknutí počká, ať si člověk dočte, a pak jede dál
+  const stop = () => { pausedUntil = Date.now() + 8000; };
   cards.forEach((c, i) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -709,14 +710,16 @@ document.querySelectorAll('.refs__grid').forEach(track => {
   track.addEventListener('scroll', sync, { passive: true });
   addEventListener('resize', sync, { passive: true });
   sync();
-  ['pointerdown', 'wheel', 'keydown'].forEach(ev => track.addEventListener(ev, stop, { passive: true }));
+  ['pointerdown', 'keydown'].forEach(ev => track.addEventListener(ev, stop, { passive: true }));
+  // svislé kolečko jen posouvá stránku, pauzu dělá jen vodorovné
+  track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
   let hover = false;
   track.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; });
   track.addEventListener('pointerleave', () => { hover = false; });
   // karty mimo obraz by jinak zůstaly neviditelné (reveal je hlídá jen svisle)
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) cards.forEach(c => c.classList.add('in')); }, { threshold: .4 }).observe(track);
   setInterval(() => {
-    if (stopped || hover || !visible || fits() || document.hidden) return;
+    if (REDUCED || Date.now() < pausedUntil || hover || !visible || fits() || document.hidden) return;
     const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
     go(atEnd ? 0 : Math.min(idx + 1, cards.length - 1));
   }, 6000);
